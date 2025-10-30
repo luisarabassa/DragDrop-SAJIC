@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { TextField, Button } from 'react95'
 
 interface FormPalestranteProps {
   onSuccess?: () => void
@@ -28,44 +29,53 @@ export function FormPalestrante({ onSuccess }: FormPalestranteProps) {
     }
   }
 
+  const fieldStyle = {
+    width: '100%',
+    marginBottom: '1rem' 
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded">
-      <h3 className="text-lg font-semibold">Cadastrar Palestrante</h3>
+    <form onSubmit={handleSubmit}>
+      <p style={{ fontWeight: 'bold', marginBottom: '1rem' }}>Cadastrar Palestrante</p>
       
-      <input
+      <TextField
         type="text"
         placeholder="Nome"
         value={formData.nome}
         onChange={(e) => setFormData({...formData, nome: e.target.value})}
-        className="w-full p-2 border rounded"
+        style={fieldStyle} 
         required
+        disabled={loading} 
       />
       
-      <input
+      <TextField
         type="email"
         placeholder="Email"
         value={formData.email}
         onChange={(e) => setFormData({...formData, email: e.target.value})}
-        className="w-full p-2 border rounded"
+        style={fieldStyle}
         required
+        disabled={loading}
       />
       
-      <input
+      <TextField
         type="text"
         placeholder="Profissão"
         value={formData.profissao}
         onChange={(e) => setFormData({...formData, profissao: e.target.value})}
-        className="w-full p-2 border rounded"
+        style={fieldStyle}
         required
+        disabled={loading}
       />
       
-      <button 
+      <Button 
         type="submit" 
         disabled={loading}
-        className="w-full p-2 bg-blue-500 text-white rounded disabled:opacity-50"
+        primary 
+        style={{ width: '100%' }} 
       >
         {loading ? 'Salvando...' : 'Cadastrar'}
-      </button>
+      </Button>
     </form>
   )
 }

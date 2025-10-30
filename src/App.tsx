@@ -3,6 +3,17 @@ import { Task } from './task';
 import { DragDropContext, Droppable, DropResult } from "@hello-pangea/dnd";
 import { api } from './api';
 import { FormPalestrante } from './components/FormPalestrante';
+import original from 'react95/dist/themes/original';
+import { ThemeProvider } from 'styled-components';
+import {
+  Window,
+  WindowHeader,
+  WindowContent,
+  Button,
+  TextField,
+  Select,
+  Frame
+} from 'react95';
 
 interface TaskItem {
   id: string;
@@ -19,8 +30,6 @@ interface Column {
 interface Columns {
   [key: string]: Column;
 }
-
-
 
 const initialColumns: Columns = {
   'dia1': {
@@ -48,6 +57,9 @@ function App() {
     loadData();
   }, []);
 
+  
+
+
   async function loadData() {
     try {
       const [palestrasData, palestrantesData] = await Promise.all([
@@ -57,7 +69,7 @@ function App() {
       
       setPalestrantes(Array.isArray(palestrantesData) ? palestrantesData : []);
       
-      const palestrasArray = Array.isArray(palestrasData) ? palestrasData : [];
+      const palestrasArray = Array.isArray(palestrantesData) ? palestrasData : [];
       const palestrasFormatted = palestrasArray.map((p: any) => ({
         id: p.id.toString(),
         name: p.titulo,
@@ -82,7 +94,10 @@ function App() {
   async function handleAddTask(event: FormEvent) {
     event.preventDefault();
 
-    if (newTaskName === "" || newApresentador === "") return;
+    if (newTaskName === "" || newApresentador === "") {
+      alert("Por favor, preencha o nome da palestra e selecione um palestrante.");
+      return;
+    }
 
     try {
       const palestrante = palestrantes.find(p => p.nome === newApresentador);
@@ -191,88 +206,120 @@ function App() {
     }
   }
 
-  return (
-    <div className="w-full min-h-screen flex flex-col items-center px-4 py-16 bg-[#004AAD]">
-      <img className='w-60 m-10' src="./public/Vector.png" alt="" />
+  const palestranteOptions = [
+    { value: '', label: 'Selecione um palestrante' },
+    ...palestrantes.map(p => ({
+      value: p.nome,
+      label: p.nome
+    }))
+  ];
 
-      <div className="w-full max-w-2xl mb-4 space-y-4">
-        <button
-          onClick={() => setShowPalestranteForm(!showPalestranteForm)}
-          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-        >
-          {showPalestranteForm ? 'Ocultar' : 'Cadastrar Palestrante'}
-        </button>
-        
-        {showPalestranteForm && (
-          <FormPalestrante onSuccess={() => {
-            loadData();
-            setShowPalestranteForm(false);
-          }} />
-        )}
-        
-        <form className="flex gap-2" onSubmit={handleAddTask}>
-        <input
-          type="text"
-          placeholder="Nome da palestra..."
-          className="flex-1 h-10 rounded-md px-2"
-          value={newTaskName}
-          onChange={(event) => setNewTaskName(event.target.value)}
-        />
-        <select
-          value={newApresentador}
-          onChange={(event) => setNewApresentador(event.target.value)}
-          className="flex-1 h-10 rounded-md px-2"
-          required
-        >
-          <option value="">Selecione um palestrante</option>
-          {palestrantes.map(p => (
-            <option key={p.id} value={p.nome}>{p.nome}</option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className="bg-slate-800 rounded-md px-4 text-white font-medium hover:bg-slate-900 transition-colors"
-        >
-          Adicionar
-        </button>
-        </form>
+  return (
+    <ThemeProvider theme={original}>
+      <div style={{ 
+          padding: '7rem 1rem', 
+          minHeight: '100vh', 
+          fontFamily: 'MS Sans Serif, sans-serif',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '2rem',
+          backgroundColor: 'slategray'
+      }}>
+
+          <Window style={{ width: '100%', maxWidth: '640px' }}>
+            <WindowHeader>SAJIC | 2025</WindowHeader>
+            <WindowContent>
+              <div style={{ marginBottom: '1rem' }}>
+              <Button onClick={() => setShowPalestranteForm(!showPalestranteForm)}>
+                {showPalestranteForm ? 'Ocultar Cadastro' : 'Cadastrar Palestrante'}
+              </Button>
+            </div>
+
+            {showPalestranteForm && (
+              <Frame variant='well' style={{ padding: '1rem', marginBottom: '1rem' }}>
+                <FormPalestrante onSuccess={() => {
+                  loadData();
+                  setShowPalestranteForm(false);
+                }} />
+              </Frame>
+            )}
+            
+            <Frame variant='well' style={{ padding: '1rem', width: '37rem' }}>
+              <p style={{ marginBottom: '0.5rem' }}>Adicionar Nova Palestra:</p>
+              <form onSubmit={handleAddTask} style={{ display: 'flex', gap: '8px' }}>
+                <TextField
+                  placeholder="Nome da palestra..."
+                  value={newTaskName}
+                  onChange={(event) => setNewTaskName(event.target.value)}
+                  style={{ flex: 1 }}
+                />
+                
+                <Select
+                  options={palestranteOptions}
+                  value={newApresentador}
+                  onChange={(option) => setNewApresentador(option.value)}
+                  style={{ flex: 1 }}
+                  menuMaxHeight={150}
+                />
+
+                <Button type="submit" primary>Adicionar</Button>
+              </form>
+            </Frame>
+            </WindowContent>
+          </Window>
+
+          <section style={{ width: '100%', maxWidth: '1280px' }}>
+            <DragDropContext onDragEnd={onDragEnd}>
+              <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '16px', alignItems: 'stretch' }}>
+                
+                {Object.entries(columns).map(([columnId, column]) => (
+                  <Window key={columnId} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <WindowHeader style={{ textAlign: 'center' }}>
+                      <span>{column.name}</span>
+                    </WindowHeader>
+                    <WindowContent style={{ flex: 1 }}>
+                      
+                      <Droppable droppableId={columnId} key={columnId}>
+                        {(provided, snapshot) => (
+                          <Frame
+                            variant='well'
+                            ref={provided.innerRef}
+                            {...provided.droppableProps}
+                            style={{
+                              minHeight: '200px',
+                              padding: '8px',
+                              backgroundColor: snapshot.isDraggingOver ? 'rgba(0,0,128,0.1)' : undefined,
+                              width: '23.8rem',
+                              height: '100%'
+                            }}
+                          >
+                            {column.items.map((task, index) => (
+                              <Task
+                                key={task.id}
+                                task={task}
+                                index={index}
+                                onToggleComplete={() => handleToggleComplete(task.id, columnId)}
+                              />
+                            ))}
+                            {provided.placeholder}
+                          </Frame>
+                        )}
+                      </Droppable>
+
+                    </WindowContent>
+                  </Window>
+                ))}
+              </div>
+            </DragDropContext>
+          </section>
+
+
       </div>
 
-      <section className="w-full max-w-6xl mt-8">
-        <DragDropContext onDragEnd={onDragEnd}>
-          <div className="flex flex-col md:flex-row justify-between gap-6">
-            {Object.entries(columns).map(([columnId, column]) => (
-              <div key={columnId} className="flex-1 bg-zinc-100 p-3 rounded-md shadow-md">
-                <h3 className="font-bold text-lg mb-3 text-center text-zinc-800">
-                  {column.name}
-                </h3>
-                
-                <Droppable droppableId={columnId} key={columnId}>
-                  {(provided, snapshot) => (
-                    <article
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      className={`min-h-[200px] rounded-md p-2 transition-colors ${snapshot.isDraggingOver ? 'bg-blue-100' : 'bg-zinc-100'}`}
-                    >
-                      {column.items.map((task, index) => (
-                        <Task
-                          key={task.id}
-                          task={task}
-                          index={index}
-                          onToggleComplete={() => handleToggleComplete(task.id, columnId)}
-                        />
-                      ))}
-                      {provided.placeholder}
-                    </article>
-                  )}
-                </Droppable>
-              </div>
-            ))}
-          </div>
-        </DragDropContext>
-      </section>
-    </div>
+    </ThemeProvider>
   )
 }
 
 export default App;
+

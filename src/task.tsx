@@ -1,4 +1,6 @@
 import { Draggable } from "@hello-pangea/dnd";
+import { Frame, Checkbox } from 'react95';
+import type { CSSProperties } from 'react';
 
 interface TaskProps {
   task: {
@@ -12,31 +14,42 @@ interface TaskProps {
 }
 
 export function Task({ task, index, onToggleComplete }: TaskProps) {
+
+  const textStyle: CSSProperties = {
+    textDecoration: task.completed ? 'line-through' : 'none',
+    color: task.completed ? 'grey' : 'black',
+    opacity: task.completed ? 0.7 : 1,
+  }
+
   return (
-    <Draggable draggableId={task.id} index={index}>
-      {(provided) => (
-        <div
-          {...provided.dragHandleProps}
-          {...provided.draggableProps}
-          ref={provided.innerRef}
-          className="w-full bg-white mb-2 last:mb-0 px-3 py-3 rounded border-l-4 border-blue-500 shadow-sm flex items-center gap-3"
-        >
-          <input
-            type="checkbox"
-            checked={task.completed}
-            onChange={onToggleComplete}
-            className="w-5 h-5 accent-blue-500"
-          />
-          <div className="flex-1">
-            <p className={`font-medium text-zinc-800 ${task.completed ? 'line-through text-zinc-500' : ''}`}>
-              {task.name}
-            </p>
-            <p className={`text-sm text-gray-600 ${task.completed ? 'line-through text-zinc-500' : ''}`}>
-              {task.apresentador}
-            </p>
-          </div>
+<Draggable draggableId={task.id} index={index}>
+  {(provided) => (
+    <div {...provided.dragHandleProps}
+    {...provided.draggableProps}
+    ref={provided.innerRef}>
+      <Frame variant="well"
+      style={{
+      padding: '8px 12px',
+      marginBottom: '8px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px'
+      }}>
+        <Checkbox
+        checked={task.completed}
+        onChange={onToggleComplete}
+        />
+        <div style={{ flex: 1, width: '18.5rem' }}>
+          <p style={{ ...textStyle, fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {task.name}
+          </p>
+          <p style={{ ...textStyle, fontSize: '12px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {task.apresentador}
+          </p>
         </div>
-      )}
-    </Draggable>
+      </Frame>
+    </div>
+  )}
+</Draggable>
   );
 }
